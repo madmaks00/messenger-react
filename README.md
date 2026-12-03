@@ -1,79 +1,49 @@
-# MessengerReact
+# Messenger Web
 
-Веб-клиент мессенджера на React, TypeScript и Vite.
+**The React and TypeScript client for a multi-platform messenger.** A browser workspace for conversations, media, calls, notes and tasks, with a local message cache and real-time updates.
 
-[Открыть MessengerReact](https://madmaks00.github.io/messenger-react/)
+![Messenger Web sends attachments and renders acknowledged messages in a demo conversation](docs/media/demo.gif)
 
-## Vite plugins
+*Recorded with QA accounts and sample media.*
 
-Currently, two official plugins are available:
+[Open the hosted client](https://madmaks00.github.io/messenger-react/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What to try
 
-## React Compiler
+- Open a conversation, scroll through earlier messages, and send a photo or document.
+- Record a voice message and use the media controls to play it back.
+- Organize conversations into folders, use notes and tasks, or open the desktop client alongside the browser.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Start the web client
 
-## Expanding the ESLint configuration
+Use Node.js 24. Start the companion ASP.NET Core backend if you have access, or point the client at an authorized server. Then run:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Vite prints the local URL. The default API URL is `https://localhost:7214`. For a different backend, set `VITE_API_URL` in `.env.local` as shown in [.env.example](.env.example) and allow the web origin in the backend's CORS settings. A local HTTPS backend needs a trusted development certificate in the browser.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run build
+npm run lint
 ```
+
+The static build goes to `dist/`. This project's Vite base path is `/messenger-react/`.
+
+## How the client is structured
+
+```mermaid
+flowchart LR
+    UI["React components"] --> Store["Zustand stores"]
+    Store --> Local["Dexie / IndexedDB"]
+    Store --> Rest["HTTP API"]
+    Store <--> Live["SignalR and call signaling"]
+```
+
+[Stores](src/stores/) hold application state. [Database schemas](src/db/) isolate local account data. [Services](src/services/) handle the API, connection lifecycle, and media transfer. [UI components](src/components/) render conversations and the workspace.
+
+When investigating delivery, distinguish a local pending message from one acknowledged by the server. For a manual check, send a file using a demo account, verify it from a second account, reload both clients, and confirm the attachment still opens.
+
+[License](LICENSE)
